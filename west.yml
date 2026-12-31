@@ -5,7 +5,16 @@ manifest:
   projects:
     - name: zmk
       remote: zmkfirmware
-      revision: main
+      # Pinned to the v0.3 release instead of `main`. ZMK's main branch moved
+      # to Zephyr 4.1, which expects boards to be described in a newer folder
+      # layout (hardware model v2). This board still uses the older layout, so
+      # against main the build stops at "Kconfig.defconfig not found" on every
+      # run. v0.3 uses Zephyr 3.5, which still reads the older layout. The
+      # keyboard's own designer made the same pin in October 2025.
+      # To follow main again, port boards/arm/technikable to the new layout
+      # first (the upstream repo petejohanson/technikable-zmk-config has done
+      # this); changing only this line will bring the failure back.
+      revision: v0.3
       import: app/west.yml
   self:
     path: config
