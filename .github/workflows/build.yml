@@ -1,4 +1,12 @@
-on: [push, pull_request, create, workflow_dispatch]
+# One build per change. The old list (push, pull_request, create) started three
+# builds for a single new branch with a pull request, so one broken build sent
+# three failure emails. Pull requests are checked before merge, main is checked
+# after, and any branch can still be built by hand from the Actions tab.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
 
 name: Build
 
@@ -39,7 +47,10 @@ jobs:
             zephyr/
             bootloader/
             zmk/
-          key: ${{ runner.os }}-build-v2-${{ env.cache-name }}-${{ hashFiles('manifest-dir/west.yml') }}
+          # config/ is where the checkout above puts this repo. The old path,
+          # manifest-dir/west.yml, does not exist, so the key never changed and
+          # a new ZMK version would have reused the old version's cache.
+          key: ${{ runner.os }}-build-v2-${{ env.cache-name }}-${{ hashFiles('config/west.yml') }}
           restore-keys: |
             ${{ runner.os }}-build-${{ env.cache-name }}-
             ${{ runner.os }}-build-
